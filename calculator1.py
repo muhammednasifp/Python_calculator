@@ -32,12 +32,16 @@ class AdvancedCalculator:
 
     def squareroot(self,n):
         
+        # Initial guess for Newton-Raphson method
         guess=n/2
 
         while True:
-            
+            # Newton-Raphson formula for square root:
+            # xₙ₊₁ = (xₙ + n/xₙ) / 2
+            # Each iteration improves the estimate.
             new_guess=(guess+n/guess)/2
-
+            # Stop when the difference between two
+            # consecutive guesses becomes very small.
             if abs(new_guess-guess)<0.0000001:
                 
                 return new_guess
@@ -67,14 +71,25 @@ class AdvancedCalculator:
             return result
     
     def nth_root(self,number,n):
+
+        # Initial guess for Newton's method
         guess=n/2
 
         while True:
+            # Newton-Raphson formula for nth root:
+            # xₙ₊₁ = ((n-1)x + number/x^(n-1)) / n
+            #
+            # Solves:
+            # xⁿ - number = 0
+            #
+            # Example:
+            # cube root of 27 → solve x³ - 27 = 0
             new_guess = (
                 ((n - 1) * guess)
                     + (number / self.power(guess, n - 1))
             ) / n
 
+            # Stop when estimate changes very little
             if abs(new_guess-guess)<0.0000001:
                 
                 return new_guess
@@ -82,30 +97,70 @@ class AdvancedCalculator:
             guess=new_guess
     
     def logarithm(self,n,x):
+        # Find integer part of logₓ(n)
+        # by repeatedly checking powers of x.
         exp=0
         
         while self.power(x,exp+1)<=n:
              exp=exp+1
-
+            
+        # If n is exactly x^exp,
+        # return the integer result immediately.
         if self.power(x,exp)==n:
              return exp     
-
+        # Stores fractional part of logarithm
         decimal=0.0
+        # First fractional contribution (1/2)
         fraction=0.5
 
+        # √x corresponds to adding 1/2
+        # to the logarithm exponent.
         root=self.squareroot(x)
         current=self.power(x,exp)
 
         while fraction>0.0000001:
-             
+
+            # If multiplying by current root
+            # still stays below or reaches n,
+            # include this fractional exponent.
+
             if current *root>=n:
                  current=current*root
                  decimal=decimal+fraction
-                 
+
+            # Generate next root:
+            # √√x, √√√x, ...
+            # Corresponds to:
+            # 1/4, 1/8, 1/16, ...
             root=self.squareroot(root)
             fraction=fraction/2
 
         return exp+decimal
+    
+    def sin_calculation(self,degree):
+        
+        pi=3.141592653589793
+        #radian calculation
+        radian=degree*(pi/180)
+
+        # Taylor Series approximation of sin(x)
+        #
+        # sin(x) =
+        # x
+        # - x³/3!
+        # + x⁵/5!
+        # - x⁷/7!
+        # + x⁹/9!
+        #
+        # More terms = higher accuracy.
+        sin=(
+            radian
+            - self.power(radian, 3) / self.factorial(3)
+            + self.power(radian, 5) / self.factorial(5)
+            - self.power(radian, 7) / self.factorial(7)
+            + self.power(radian, 9) / self.factorial(9)
+        )
+        return sin
 
     def simple_intrest(self,principle,rate,time):
          
@@ -118,7 +173,7 @@ class AdvancedCalculator:
          return principle*result-principle
          
 while True:
-    print("\n1.Addition\n2.Subtraction\n3.Multiplication\n4.Division\n5.Factorial\n6.Square Root\n7.Power\n8.nth Root\n9.log\n\nFinancial Calculations\n10.Simple Interest\n11.Compound intrest\n\n12.Exit\n")
+    print("\n1.Addition\n2.Subtraction\n3.Multiplication\n4.Division\n5.Factorial\n6.Square Root\n7.Power\n8.nth Root\n9.log\n10.sin\n\nFinancial Calculations\n11.Simple Interest\n12.Compound intrest\n\n13.Exit\n")
     choice=int(input("Enter the Choice:"))
 
     match choice:
@@ -193,8 +248,15 @@ while True:
 
               print(f"Result:{log_obj.logarithm(log_obj.number1,log_obj.number2)}")
 
-                    
         case 10:
+              num1=int(input("Enter the Angle:"))
+
+              sin_obj=AdvancedCalculator(num1)
+
+              print(f"Result:{sin_obj.sin_calculation(sin_obj.number1)}")
+
+                    
+        case 11:
             num1=int(input("Enter Principle Amount :"))
             num2=int(input("Enter Rate of intrest :"))
             num3=int(input("Enter time:"))
@@ -203,7 +265,7 @@ while True:
 
             print(f"Simple Intrest:{intrest_obj.simple_intrest(intrest_obj.number1,intrest_obj.number2,intrest_obj.number3)}")
         
-        case 11:
+        case 12:
             num1=int(input("Enter Principle Amount :"))
             num2=int(input("Enter Rate of intrest :"))
             num3=int(input("Enter time:"))
@@ -212,5 +274,5 @@ while True:
 
             print(f"Simple Intrest:{intrest_obj.compound_intrest(intrest_obj.number1,intrest_obj.number2,intrest_obj.number3)}")
             
-        case 12:
+        case 13:
                 break
